@@ -15,6 +15,7 @@ If a user selects next day, we increment day counter in our main.py most likely.
 """
 from portfolio import PORTFOLIO
 from stocks import STOCKS
+import random
 
 def buy(portfolio_value, shares, stock, stock_price):
     purchase_amt = shares * stock_price
@@ -43,9 +44,14 @@ def sell(portfolio_value, shares, stock, stock_price):
     
     return total_value
 
-# def change_volatility():
-    
-#     pass
+def change_price(r, old_price):
+    new_price = old_price * (1 + r)
+    return new_price
+
+def change_volatility(old_volatility, event):
+    r_random = random.gauss(0, old_volatility)
+    r = r_random + event 
+    return r
 
 def main():
     portfolio_value = 10000
