@@ -13,16 +13,39 @@ We also need to store the initial stock price values in `history` in stocks.py.
 
 If a user selects next day, we increment day counter in our main.py most likely.
 """
+from portfolio import PORTFOLIO
+from stocks import STOCKS
 
 def buy(portfolio_value, shares, stock, stock_price):
     purchase_amt = shares * stock_price
     total_value = portfolio_value - purchase_amt
+    
+    # update stock to personal portfolio
+    if stock in PORTFOLIO["holdings"]:
+        PORTFOLIO["holdings"][stock].update({"shares": shares, "stock_price": stock_price, "total_holding": shares * stock_price})
+    # add if it doesn't exist
+    else:
+        PORTFOLIO["holdings"][stock] = {"shares": shares, "stock_price": stock_price, "total_holding": shares * stock_price}
+        
+    PORTFOLIO["transaction"].append(-purchase_amt)
+    PORTFOLIO["portfolio_value"] = total_value
+    
     return total_value
 
 def sell(portfolio_value, shares, stock, stock_price):
     purchase_amt = shares * stock_price
     total_value = portfolio_value + purchase_amt
+    
+    PORTFOLIO["portfolio_value"] = total_value
+    PORTFOLIO["holdings"][stock]["shares"] -= shares
+    PORTFOLIO["holdings"][stock]["total_holding"] -= purchase_amt
+    PORTFOLIO["transaction"].append(purchase_amt)
+    
     return total_value
+
+# def change_volatility():
+    
+#     pass
 
 def main():
     portfolio_value = 10000
