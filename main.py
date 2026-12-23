@@ -141,9 +141,6 @@ def main():
             idx += 1
             event_name, affected_stocks, return_adjustment = pick_event(TOTAL_DAYS)
 
-        elif command == 6:
-            print("Statistics")
-
         else:
             print("Enter a number from 1 to 6.")
 
