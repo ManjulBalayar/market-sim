@@ -1,18 +1,3 @@
-"""
-This is the orchestrator of daily movements of our trades. Each day, it needs to:
-- Allow users to buy and sell the stocks today
-- Increment day if users commands
-- Keep track of what as bought or sold, add that to user's portfolio
-- Keep track of stock prices and history
-
-We first start with user having $10k and use the current prices listed on the stocks.py
-file. If a user buys or sells, it updates their `portfolio_value` in portfolio.py file.
-We also update their `holdings` and `transactions` values. 
-
-We also need to store the initial stock price values in `history` in stocks.py. 
-
-If a user selects next day, we increment day counter in our main.py most likely.
-"""
 from portfolio import PORTFOLIO
 from stocks import STOCKS
 import random
@@ -74,13 +59,22 @@ def change_price(r, old_price):
     new_price = old_price * (1 + r)
     return new_price
 
-def change_volatility(old_volatility, event_adjustment, key_stock, affected_stocks):
+def day_return(old_volatility, event_adjustment, key_stock, affected_stocks):
     r_random = random.gauss(0, old_volatility)
     if key_stock in affected_stocks:
         r = r_random + event_adjustment 
         return r
     else:
         return r_random
+
+def change_volatility(today_volatility):
+    new_volatility = today_volatility * (1 + random.gauss(0, 0.10))
+    if new_volatility <= 0:
+        new_volatility = today_volatility
+    return new_volatility
+
+def daily_percentage_change():
+    pass
 
 def main():
     portfolio_value = 10000

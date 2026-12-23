@@ -1,27 +1,35 @@
+from turtle import st
 from portfolio import PORTFOLIO
 from stocks import EVENTS, STOCKS
-from simulate import buy, change_price, change_volatility, sell
+from simulate import buy, change_price, change_volatility, day_return, sell
 import random
+
+def pick_event(day):
+    event = random.choice(EVENTS)
+    event_name = event["name"]
+    affected_stocks = event["affected_stocks"]
+    return_adjustment = event["return_adjustment"]
+
+    for stock in affected_stocks:
+        STOCKS[stock]["event_history"].append({"day": day, "event": event_name})
+
+    return event_name, affected_stocks, return_adjustment
 
 def main():
     TOTAL_DAYS = 1
     idx = 0
+    event_name, affected_stocks, return_adjustment = pick_event(TOTAL_DAYS)
     while TOTAL_DAYS <= 30:
         print(f"\nDay {TOTAL_DAYS} / 30")
         print("-" * 63)
         print("1 Buy   2 Sell   3 Portfolio   4 History   5 Next day   6 Stats")
         print("-" * 63)
 
-        event = random.choice(EVENTS)
-        event_name = event["name"]
-        affected_stocks = event["affected_stocks"]
-        return_adjustment = event["return_adjustment"]
-
         print(f"Event: {event_name} ({', '.join(affected_stocks)})")
         print()
 
         for key, data in STOCKS.items():
-            print(f"{key:<4} {data['history'][idx]:>8.2f}")
+            print(f"{key:<4} {data['history'][idx]:>8.2f}   vol {data['volatility_list'][idx]:.4f}")
 
         print(f"\nCash: {PORTFOLIO['portfolio_value']:.2f}")
 
@@ -82,16 +90,56 @@ def main():
 
         elif command == 4:
             print("Price history")
+            stock_list = list(STOCKS.keys())
+            stock_option = input(f"Pick stock {stock_list} to see history: ").strip().upper()
+            
+            if stock_option not in stock_list:
+                print("No such stock.")   
+                continue
+            
+            prices = STOCKS[stock_option]["history"]
+            volatility = STOCKS[stock_option]["volatility_list"]
+            event_history = STOCKS[stock_option]["event_history"]
+
+            print(f"\n{stock_option} history")
+            print(f"{'Day':<5}{'Price':>8}{'Change':>10}{'Volatility':>12}  Event")
+            print("-" * 63)
+
+            for i in range(TOTAL_DAYS):
+                day = i + 1
+                price = prices[i]
+                vol = volatility[i]
+
+                if i == 0:
+                    change = "   -"
+                else:
+                    pct = (price - prices[i - 1]) / prices[i - 1] * 100
+                    change = f"{pct:+.2f}%"
+
+                event_label = "none"
+                for item in event_history:
+                    if item["day"] == day:
+                        event_label = item["event"]
+                        break
+
+                print(f"{day:<5}{price:>8.2f}{change:>10}{vol:>12.4f}  {event_label}")
+
 
         elif command == 5:
             for key, data in STOCKS.items():
-                r = change_volatility(data["volatility"], return_adjustment, key, affected_stocks)
+                today_volatility = data["volatility_list"][idx]
+                r = day_return(today_volatility, return_adjustment, key, affected_stocks)
                 old_price = data["history"][idx]
                 new_price = change_price(r, old_price)
                 data["history"].append(new_price)
 
+                new_volatility = change_volatility(today_volatility)
+                data["volatility"] = new_volatility
+                data["volatility_list"].append(new_volatility)
+
             TOTAL_DAYS += 1
             idx += 1
+            event_name, affected_stocks, return_adjustment = pick_event(TOTAL_DAYS)
 
         elif command == 6:
             print("Statistics")
